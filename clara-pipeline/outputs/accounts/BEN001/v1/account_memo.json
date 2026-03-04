@@ -1,0 +1,126 @@
+{
+  "_pipeline_meta": {
+    "account_id": "BEN001",
+    "version": "v1",
+    "pipeline_stage": "Pipeline A — Demo Call",
+    "source_file": "Clara demo for Bens electrical solutions team.mp4",
+    "source_date": "2026-01-08",
+    "extracted_at": "2026-01-08T23:56:00Z",
+    "extraction_note": "All fields derived exclusively from demo call transcript and AI meeting summary. No onboarding data applied. Null fields were not stated in the demo. All unknowns listed in questions_or_unknowns."
+  },
+  "account_id": "BEN001",
+  "version": "v1",
+  "company_name": "Ben's Electric Solutions",
+  "contact_name": "Ben Penoyer",
+  "contact_email": "ben@benselectricsolutionsteam.com",
+  "contact_phone": null,
+  "office_address": null,
+  "business_type": "Electrical contractor — residential and commercial. Sole proprietor.",
+  "crm": "Jobber",
+  "accounting_system": "QuickBooks (invoicing flows through Jobber)",
+  "legal_status": "Sole proprietor at time of demo. Planning to incorporate in 2026.",
+  "business_hours": {
+    "days": null,
+    "start": "08:00",
+    "end": null,
+    "timezone": null,
+    "notes": "8am start inferred from demo agent: agent told caller 6am is earlier than standard hours starting 8am. Days open and closing time NOT confirmed in demo."
+  },
+  "services_supported": [
+    "Outlet replacements",
+    "Aluminum wiring mitigation",
+    "EV charger installation",
+    "Hot tub electrical hookup (dedicated circuit, GFCI, disconnect box)",
+    "Panel changes",
+    "Service calls — residential and commercial",
+    "Small and odd jobs",
+    "Renovations",
+    "Troubleshooting",
+    "Custom home electrical — new builds",
+    "Tenant improvement electrical",
+    "Fixture replacement",
+    "LED lighting upgrades",
+    "Generator connection and transfer switch installation",
+    "GFCI installation"
+  ],
+  "services_not_supported": [
+    "Gemstone lights — explicitly discontinued by Ben",
+    "Full hot tub supply or plumbing installation",
+    "Plumbing of any kind"
+  ],
+  "emergency_definition": [
+    "Power outage at gas station pump sites — existing property manager client, pumps must be restored immediately",
+    "Any caller describing an immediate electrical safety hazard"
+  ],
+  "emergency_routing_rules": {
+    "primary_contact": "Ben Penoyer (owner) — sole on-call person",
+    "primary_phone": null,
+    "secondary_contact": null,
+    "after_hours_emergency_handling": "Ben personally handles emergencies for known regular clients only. One confirmed emergency client: property manager operating gas stations. Non-regular emergency callers are deferred to other providers.",
+    "known_emergency_clients": [
+      "One property manager operating gas stations — pump failure triggers immediate response"
+    ],
+    "fallback_if_unreachable": "Defer caller to other electricians. No second on-call person at v1."
+  },
+  "non_emergency_routing_rules": {
+    "during_hours": "Collect caller name, callback number, address, job description. Log to Clara dashboard. Ben or ops manager reviews and creates job in Jobber.",
+    "after_hours": "Collect caller name, number, address, job description. Confirm next-business-day follow-up from 8am."
+  },
+  "call_transfer_rules": {
+    "transfer_timeout_seconds": null,
+    "max_retries": null,
+    "on_transfer_fail": "Apologize, assure callback, log all details to dashboard",
+    "notification_on_fail": "Email and SMS to Ben",
+    "notes": "Transfer timeout and retry count not discussed in demo. Must be confirmed at onboarding."
+  },
+  "call_screening_rules": {
+    "spam_and_sales": "Filter automatically. Do not log as lead. End call politely.",
+    "trusted_bypass_numbers": null,
+    "notes": "Ben wants certain trusted contractor numbers to bypass Clara and ring him directly. List not provided at demo."
+  },
+  "appointment_booking_rules": {
+    "can_confirm_appointments": false,
+    "can_suggest_times": true,
+    "notes": "Clara collects preferred date and time only. Ben finalises all bookings in Jobber. Jobber integration not live at v1."
+  },
+  "integration_constraints": [
+    "Jobber CRM — Clara/Jobber integration listed as coming soon. NOT live at demo.",
+    "No automated data push to Jobber at v1 — manual team review required post-call.",
+    "QuickBooks for accounting — invoicing flows through Jobber.",
+    "No ServiceTrade or other field management tools in use."
+  ],
+  "call_volume_estimate": "20–50 calls per week (Ben's own rough estimate). Mix: small customers, regular contractors, inspectors, field team, spam/sales.",
+  "pricing_confirmed": {
+    "plan": "Starter",
+    "monthly_usd": 249,
+    "minutes_included": 500,
+    "commitment_months": 3,
+    "billed": "Upfront for 3 months",
+    "tax": "5% GST (Canada)",
+    "total_approx_cad": 787.35,
+    "price_lock": "Locked at $249/mo for 12 months per verbal agreement in demo call"
+  },
+  "next_steps_at_demo_close": [
+    "Ben to sign DocuSign contract same day (2026-01-08)",
+    "Kickoff call scheduled: 2026-01-09 at noon",
+    "Bharat to send DocuSign within 15 minutes of call end",
+    "Bharat to loop in onboarding specialists once contract executed",
+    "Onboarding team to gather: exact business hours, timezone, routing rules, bypass number list, office address"
+  ],
+  "questions_or_unknowns": [
+    "Business days open — Mon–Fri only or including Saturday? Not confirmed.",
+    "Business hours closing time — not stated.",
+    "Timezone — Calgary AB assumed MST but not explicitly confirmed in demo.",
+    "Full office and billing address — not captured in transcript.",
+    "Ben's direct phone number — not provided during demo.",
+    "Emergency transfer phone number — not provided.",
+    "Call transfer timeout duration — not discussed.",
+    "Call transfer retry count — not discussed.",
+    "Trusted bypass phone number list — Ben said he needs to supply this. Not provided.",
+    "Greg (incoming ops manager) — last name, phone, email, and start date all unknown.",
+    "Jobber integration go-live date — unknown.",
+    "Preferred language(s) for calls — not stated.",
+    "Saturday working hours — not confirmed."
+  ],
+  "notes": "Ben is solo operator growing fast. First AI experience — no prior AI tools used. Very positive demo reaction. Values spam filtering heavily. Wants trusted contractors to bypass screening. Closed on $249/mo Starter, 3-month plan, price locked 12 months. Kickoff scheduled next day at noon."
+}

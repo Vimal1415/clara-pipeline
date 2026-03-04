@@ -1,0 +1,241 @@
+{
+  "name": "Clara Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "={{ $env.INPUT_DIR }}/demo",
+        "events": ["create"],
+        "options": {}
+      },
+      "id": "watch-demo-folder",
+      "name": "Watch Demo Folder",
+      "type": "n8n-nodes-base.localFileTrigger",
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const path = $input.item.json.path;\nconst ext = path.split('.').pop().toLowerCase();\nconst name = path.split('/').pop();\nconst company = name.replace(/[^a-zA-Z0-9 ]/g, ' ').trim();\nconst slug = company.toUpperCase().replace(/\\s+/g, '').slice(0, 3);\nconst hash = require('crypto').createHash('md5').update(company.toLowerCase()).digest('hex').slice(0, 3).toUpperCase();\nreturn [{ json: { file_path: path, file_ext: ext, file_name: name, account_id: slug + hash, timestamp: new Date().toISOString() } }];"
+      },
+      "id": "assign-account-id",
+      "name": "Assign Account ID",
+      "type": "n8n-nodes-base.code",
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{ $json.file_ext }}", "operation": "contains", "value2": "txt" }
+          ]
+        }
+      },
+      "id": "check-file-type",
+      "name": "Text or Audio?",
+      "type": "n8n-nodes-base.if",
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "filePath": "={{ $json.file_path }}"
+      },
+      "id": "read-text-transcript",
+      "name": "Read Text Transcript",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "position": [850, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "const sizeBytes = $input.item.json.file_size || 0;\nconst sizeMB = sizeBytes / 1048576;\nconst maxMB = parseInt(process.env.MAX_AUDIO_MB || '100');\nif (sizeMB > maxMB) {\n  return [{ json: { ...($input.item.json), transcript: null, pending_audio: true, reason: `File ${sizeMB.toFixed(1)}MB exceeds MAX_AUDIO_MB=${maxMB}MB` } }];\n}\nreturn [{ json: { ...($input.item.json), transcript: null, pending_audio: false } }];"
+      },
+      "id": "check-audio-size",
+      "name": "Check Audio Size",
+      "type": "n8n-nodes-base.code",
+      "position": [850, 400]
+    },
+    {
+      "parameters": {
+        "authentication": "apiKey",
+        "resource": "chat",
+        "model": "claude-sonnet-4-5",
+        "messages": {
+          "values": [
+            {
+              "role": "user",
+              "content": "Extract a structured account memo as JSON from this Clara demo call transcript. Follow the extraction rules exactly — null for anything not confirmed, list all unknowns in questions_or_unknowns. Return only valid JSON.\n\nTranscript:\n{{ $json.transcript }}"
+            }
+          ]
+        },
+        "options": {
+          "systemMessage": "You are a data extraction specialist for Clara AI. Extract account memos from demo call transcripts. Never hallucinate. Null means not stated. Return only valid JSON."
+        }
+      },
+      "id": "claude-extract-v1",
+      "name": "Claude: Extract v1 Memo",
+      "type": "n8n-nodes-base.anthropic",
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.item.json.content?.[0]?.text || '';\nlet parsed;\ntry {\n  let clean = raw.trim();\n  if (clean.startsWith('```')) { clean = clean.split('\\n').slice(1).join('\\n').replace(/```$/, '').trim(); }\n  parsed = JSON.parse(clean);\n} catch(e) {\n  return [{ json: { error: 'JSON parse failed', raw, account_id: $input.item.json.account_id } }];\n}\nparsed._pipeline_meta = { pipeline_stage: 'Pipeline A - Demo Call', extracted_at: new Date().toISOString(), version: 'v1' };\nparsed.version = 'v1';\nreturn [{ json: parsed }];"
+      },
+      "id": "validate-v1-memo",
+      "name": "Validate v1 Memo",
+      "type": "n8n-nodes-base.code",
+      "position": [1250, 300]
+    },
+    {
+      "parameters": {
+        "authentication": "apiKey",
+        "resource": "chat",
+        "model": "claude-sonnet-4-5",
+        "messages": {
+          "values": [
+            {
+              "role": "user",
+              "content": "Generate a complete Retell agent spec JSON (including full system_prompt with business hours flow and after-hours flow) from this v1 account memo. Return only valid JSON.\n\nAccount memo:\n{{ JSON.stringify($json, null, 2) }}"
+            }
+          ]
+        },
+        "options": {
+          "systemMessage": "You are a Retell AI agent config specialist for Clara AI. Generate agent specs from account memos. Include both business hours and after-hours flows in full. Mark all unconfirmed fields TBD. Return only valid JSON."
+        }
+      },
+      "id": "claude-gen-v1-spec",
+      "name": "Claude: Generate v1 Spec",
+      "type": "n8n-nodes-base.anthropic",
+      "position": [1450, 300]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $env.OUTPUT_DIR }}/accounts/{{ $json.account_id }}/v1/account_memo.json",
+        "dataPropertyName": "memo_json",
+        "options": {}
+      },
+      "id": "write-v1-memo",
+      "name": "Write v1 account_memo.json",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "position": [1650, 200]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $env.OUTPUT_DIR }}/accounts/{{ $json.account_id }}/v1/agent_spec.json",
+        "dataPropertyName": "spec_json",
+        "options": {}
+      },
+      "id": "write-v1-spec",
+      "name": "Write v1 agent_spec.json",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "position": [1650, 400]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "owner": "={{ $env.GITHUB_OWNER }}",
+        "repository": "={{ $env.GITHUB_REPO }}",
+        "title": "New account onboarded: {{ $json.account_id }}",
+        "body": "Pipeline A complete.\n\n**Account:** {{ $json.company_name }}\n**ID:** {{ $json.account_id }}\n**Contact:** {{ $json.contact_name }} — {{ $json.contact_email }}\n\n**Open questions:**\n{{ ($json.questions_or_unknowns || []).map(q => '- ' + q).join('\\n') }}\n\n**Next step:** Schedule onboarding call and gather missing fields.",
+        "labels": ["new-account", "onboarding-required"]
+      },
+      "id": "create-github-issue",
+      "name": "Create GitHub Issue",
+      "type": "n8n-nodes-base.github",
+      "position": [1850, 300]
+    },
+    {
+      "parameters": {
+        "path": "={{ $env.INPUT_DIR }}/onboarding",
+        "events": ["create"],
+        "options": {}
+      },
+      "id": "watch-onboarding-folder",
+      "name": "Watch Onboarding Folder",
+      "type": "n8n-nodes-base.localFileTrigger",
+      "position": [250, 700]
+    },
+    {
+      "parameters": {
+        "jsCode": "const path = $input.item.json.path;\nconst name = path.split('/').pop();\nconst acctMatch = name.match(/^([A-Z]{3}[A-Z0-9]{3})/i);\nconst account_id = acctMatch ? acctMatch[1].toUpperCase() : 'UNKNOWN';\nconst sizeBytes = $input.item.json.file_size || 0;\nconst sizeMB = sizeBytes / 1048576;\nconst maxMB = parseInt(process.env.MAX_AUDIO_MB || '100');\nconst ext = name.split('.').pop().toLowerCase();\nconst audioExts = ['m4a','mp3','wav','mp4'];\nconst isAudio = audioExts.includes(ext);\nconst pendingAudio = isAudio && sizeMB > maxMB;\nreturn [{ json: { file_path: path, file_name: name, account_id, file_ext: ext, is_audio: isAudio, size_mb: sizeMB, pending_audio: pendingAudio, timestamp: new Date().toISOString() } }];"
+      },
+      "id": "parse-onboarding-file",
+      "name": "Parse Onboarding File",
+      "type": "n8n-nodes-base.code",
+      "position": [450, 700]
+    },
+    {
+      "parameters": {
+        "filePath": "={{ $env.OUTPUT_DIR }}/accounts/{{ $json.account_id }}/v1/account_memo.json"
+      },
+      "id": "load-v1-memo",
+      "name": "Load v1 Memo",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "position": [650, 700]
+    },
+    {
+      "parameters": {
+        "authentication": "apiKey",
+        "resource": "chat",
+        "model": "claude-sonnet-4-5",
+        "messages": {
+          "values": [
+            {
+              "role": "user",
+              "content": "Extract only the fields that are newly confirmed in this onboarding data. Produce a patch object, a changes array (with old_value, new_value, source, reason for each change), and a pending_from_audio array for anything still unknown. Return only valid JSON.\n\nv1 account memo:\n{{ $json.v1_memo }}\n\nOnboarding data:\n{{ $json.onboarding_content }}"
+            }
+          ]
+        },
+        "options": {
+          "systemMessage": "You are a data patch specialist for Clara AI. Extract only confirmed changes from onboarding data. Never modify unconfirmed fields. Return only valid JSON with keys: patch, changes, pending_from_audio."
+        }
+      },
+      "id": "claude-extract-patch",
+      "name": "Claude: Extract Patch",
+      "type": "n8n-nodes-base.anthropic",
+      "position": [850, 700]
+    },
+    {
+      "parameters": {
+        "jsCode": "const patchRaw = $input.item.json.content?.[0]?.text || '{}';\nlet patchResult;\ntry {\n  let clean = patchRaw.trim();\n  if (clean.startsWith('```')) { clean = clean.split('\\n').slice(1).join('\\n').replace(/```$/, '').trim(); }\n  patchResult = JSON.parse(clean);\n} catch(e) {\n  return [{ json: { error: 'Patch parse failed', raw: patchRaw } }];\n}\nconst v1 = JSON.parse($input.item.json.v1_memo || '{}');\nconst v2 = { ...v1, ...(patchResult.patch || {}), version: 'v2', based_on: 'v1' };\nv2._pipeline_meta = { pipeline_stage: 'Pipeline B - Onboarding', extracted_at: new Date().toISOString(), run_status: ($input.item.json.pending_audio ? 'PARTIAL' : 'COMPLETE') };\nif (patchResult.pending_from_audio?.length) v2.pending_from_audio = patchResult.pending_from_audio;\nconst changelog = { account_id: v1.account_id, from_version: 'v1', to_version: 'v2', updated_at: new Date().toISOString(), pipeline_run_status: v2._pipeline_meta.run_status, total_changes: (patchResult.changes || []).length, changes: patchResult.changes || [], pending_from_audio: patchResult.pending_from_audio || [] };\nreturn [{ json: { v2_memo: JSON.stringify(v2, null, 2), changelog: JSON.stringify(changelog, null, 2), account_id: v1.account_id } }];"
+      },
+      "id": "merge-v2",
+      "name": "Merge v1 + Patch → v2",
+      "type": "n8n-nodes-base.code",
+      "position": [1050, 700]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $env.OUTPUT_DIR }}/accounts/{{ $json.account_id }}/v2/account_memo.json"
+      },
+      "id": "write-v2-files",
+      "name": "Write v2 + Changelog",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "position": [1250, 700]
+    }
+  ],
+  "connections": {
+    "Watch Demo Folder":       { "main": [[{ "node": "Assign Account ID", "type": "main", "index": 0 }]] },
+    "Assign Account ID":       { "main": [[{ "node": "Text or Audio?",    "type": "main", "index": 0 }]] },
+    "Text or Audio?":          { "main": [[{ "node": "Read Text Transcript", "type": "main", "index": 0 }], [{ "node": "Check Audio Size", "type": "main", "index": 0 }]] },
+    "Read Text Transcript":    { "main": [[{ "node": "Claude: Extract v1 Memo", "type": "main", "index": 0 }]] },
+    "Check Audio Size":        { "main": [[{ "node": "Claude: Extract v1 Memo", "type": "main", "index": 0 }]] },
+    "Claude: Extract v1 Memo": { "main": [[{ "node": "Validate v1 Memo",  "type": "main", "index": 0 }]] },
+    "Validate v1 Memo":        { "main": [[{ "node": "Claude: Generate v1 Spec", "type": "main", "index": 0 }]] },
+    "Claude: Generate v1 Spec":{ "main": [[{ "node": "Write v1 account_memo.json", "type": "main", "index": 0 }]] },
+    "Write v1 account_memo.json":{ "main": [[{ "node": "Write v1 agent_spec.json", "type": "main", "index": 0 }]] },
+    "Write v1 agent_spec.json":  { "main": [[{ "node": "Create GitHub Issue",       "type": "main", "index": 0 }]] },
+    "Watch Onboarding Folder": { "main": [[{ "node": "Parse Onboarding File", "type": "main", "index": 0 }]] },
+    "Parse Onboarding File":   { "main": [[{ "node": "Load v1 Memo",          "type": "main", "index": 0 }]] },
+    "Load v1 Memo":            { "main": [[{ "node": "Claude: Extract Patch", "type": "main", "index": 0 }]] },
+    "Claude: Extract Patch":   { "main": [[{ "node": "Merge v1 + Patch → v2", "type": "main", "index": 0 }]] },
+    "Merge v1 + Patch → v2":   { "main": [[{ "node": "Write v2 + Changelog",  "type": "main", "index": 0 }]] }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "instanceId": "clara-pipeline"
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "_pipeline_meta": {
+    "account_id": "BEN001",
+    "version": "v2",
+    "pipeline_stage": "Pipeline B — Onboarding",
+    "source_files": [
+      "audio1975518882.m4a — onboarding call recording (182MB, could not be transcribed locally — see pipeline_note)",
+      "chat.txt — onboarding chat log (processed successfully)",
+      "recording.conf — audio metadata"
+    ],
+    "source_date": "2026-01-09",
+    "extracted_at": "2026-01-09T12:00:00Z",
+    "based_on": "BEN001 v1",
+    "extraction_note": "Onboarding audio (182MB) exceeds local Whisper capacity. Pipeline fell back to chat.txt for confirmed data. Fields updated where chat.txt provided explicit confirmation. Remaining unknowns marked pending_from_audio. Pipeline run status: PARTIAL — re-run when audio transcript is available."
+  },
+  "account_id": "BEN001",
+  "version": "v2",
+  "based_on": "v1",
+  "company_name": "Ben's Electric Solutions",
+  "contact_name": "Ben Penoyer",
+  "contact_email": "ben@benselectricsolutionsteam.com",
+  "contact_phone": "403-870-8494",
+  "secondary_email": "gm_pressurewash@yahoo.ca",
+  "secondary_email_note": "Surfaced in onboarding chat log. Associated with G&M Pressure Washing — different company name. Needs clarification: billing contact, secondary business, or data entry error?",
+  "office_address": "Calgary, Alberta, Canada (full street address not confirmed in writing)",
+  "business_type": "Electrical contractor — residential and commercial. Sole proprietor.",
+  "crm": "Jobber",
+  "accounting_system": "QuickBooks (invoicing flows through Jobber)",
+  "business_hours": {
+    "days": null,
+    "start": "08:00",
+    "end": null,
+    "timezone": "MST (America/Edmonton)",
+    "notes": "Timezone confirmed from Calgary, AB. Days open and closing time still unconfirmed — expected in onboarding audio."
+  },
+  "services_supported": [
+    "Outlet replacements",
+    "Aluminum wiring mitigation",
+    "EV charger installation",
+    "Hot tub electrical hookup (dedicated circuit, GFCI, disconnect box)",
+    "Panel changes",
+    "Service calls — residential and commercial",
+    "Small and odd jobs",
+    "Renovations",
+    "Troubleshooting",
+    "Custom home electrical — new builds",
+    "Tenant improvement electrical",
+    "Fixture replacement",
+    "LED lighting upgrades",
+    "Generator connection and transfer switch installation",
+    "GFCI installation"
+  ],
+  "services_not_supported": [
+    "Gemstone lights — explicitly discontinued",
+    "Full hot tub supply or plumbing installation",
+    "Plumbing of any kind"
+  ],
+  "emergency_definition": [
+    "Power outage at gas station pump sites — property manager client, immediate response required",
+    "Any caller describing an immediate electrical safety hazard"
+  ],
+  "emergency_routing_rules": {
+    "primary_contact": "Ben Penoyer",
+    "primary_phone": "403-870-8494",
+    "secondary_contact": "Greg (incoming ops manager — contact details TBD)",
+    "after_hours_emergency_handling": "Transfer to Ben at 403-870-8494 immediately. If no answer within timeout, log as urgent and assure callback.",
+    "known_emergency_clients": [
+      "One property manager operating gas stations — pump failure triggers immediate response"
+    ],
+    "fallback_if_unreachable": "Log urgent. Notify Ben via SMS to 403-870-8494 and email. Assure caller someone will call back very shortly."
+  },
+  "non_emergency_routing_rules": {
+    "during_hours": "Collect name, callback number, address, job description. Log to dashboard. Team reviews and books in Jobber.",
+    "after_hours": "Collect name, number, address, job description. Confirm next-business-day follow-up from 8am MST."
+  },
+  "call_transfer_rules": {
+    "transfer_timeout_seconds": null,
+    "max_retries": null,
+    "transfer_number": "403-870-8494",
+    "on_transfer_fail": "Log all details, send SMS and email to 403-870-8494, assure caller of callback",
+    "notes": "Transfer number now confirmed. Timeout and retry count still pending from onboarding audio."
+  },
+  "call_screening_rules": {
+    "spam_and_sales": "Filter automatically. End call politely. Do not log.",
+    "trusted_bypass_numbers": null,
+    "notes": "Ben confirmed he needs to supply bypass list. Not yet received."
+  },
+  "appointment_booking_rules": {
+    "can_confirm_appointments": false,
+    "can_suggest_times": true,
+    "notes": "No change from v1. Jobber integration still not live."
+  },
+  "integration_constraints": [
+    "Jobber CRM — integration still coming soon, not live at v2",
+    "No automated push to Jobber — manual team review required",
+    "QuickBooks for accounting, invoicing through Jobber"
+  ],
+  "questions_or_unknowns": [
+    "Business days open — Mon–Fri only or including Saturday? Pending onboarding audio.",
+    "Business hours closing time — pending onboarding audio.",
+    "Full street address — not confirmed in writing.",
+    "Call transfer timeout duration — pending onboarding audio.",
+    "Call transfer retry count — pending onboarding audio.",
+    "Trusted bypass phone number list — not yet provided by Ben.",
+    "Greg (ops manager) — last name, direct contact, handoff date all unknown.",
+    "Jobber integration go-live date — unknown.",
+    "Clarify gm_pressurewash@yahoo.ca — billing contact, secondary business, or error?",
+    "Onboarding call audio not yet transcribed — additional config may exist in recording."
+  ],
+  "pipeline_note": "Onboarding audio (audio1975518882.m4a, 182MB) could not be transcribed in this environment. Pipeline extracted all available data from chat.txt and flagged remaining fields as pending. When transcript is available, re-run batch_run.py --type onboarding — the pipeline is idempotent and will produce a clean incremental update."
+}

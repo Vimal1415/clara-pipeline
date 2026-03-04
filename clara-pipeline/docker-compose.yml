@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: clara-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD:-changeme}
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - GITHUB_OWNER=${GITHUB_OWNER}
+      - GITHUB_REPO=${GITHUB_REPO}
+      - INPUT_DIR=/data/inputs
+      - OUTPUT_DIR=/data/outputs/accounts
+      - LOG_DIR=/data/logs
+      - MAX_AUDIO_MB=${MAX_AUDIO_MB:-100}
+      - GENERIC_TIMEZONE=America/Edmonton
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./inputs:/data/inputs
+      - ./outputs:/data/outputs
+      - ./logs:/data/logs
+
+volumes:
+  n8n_data:

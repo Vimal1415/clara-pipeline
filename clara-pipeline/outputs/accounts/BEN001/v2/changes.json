@@ -1,0 +1,93 @@
+{
+  "account_id": "BEN001",
+  "from_version": "v1",
+  "to_version": "v2",
+  "updated_at": "2026-01-09T12:00:00Z",
+  "pipeline_run_status": "PARTIAL",
+  "update_sources": [
+    "chat.txt — onboarding chat log (processed)",
+    "audio1975518882.m4a — onboarding call (182MB, pending transcript)",
+    "recording.conf — audio metadata"
+  ],
+  "total_changes": 7,
+  "changes": [
+    {
+      "field": "contact_phone",
+      "old_value": null,
+      "new_value": "403-870-8494",
+      "source": "chat.txt",
+      "reason": "Phone number explicitly provided in onboarding chat log."
+    },
+    {
+      "field": "business_hours.timezone",
+      "old_value": null,
+      "new_value": "MST (America/Edmonton)",
+      "source": "chat.txt + location inference (Calgary, AB)",
+      "reason": "Calgary, Alberta confirmed in chat. MST applied as the correct timezone."
+    },
+    {
+      "field": "secondary_email",
+      "old_value": null,
+      "new_value": "gm_pressurewash@yahoo.ca (flagged — needs clarification)",
+      "source": "chat.txt",
+      "reason": "Secondary email surfaced alongside G&M Pressure Washing reference in chat log. Different company name from Ben's Electric Solutions — flagged for verification."
+    },
+    {
+      "field": "emergency_routing_rules.primary_phone",
+      "old_value": null,
+      "new_value": "403-870-8494",
+      "source": "chat.txt",
+      "reason": "Phone number confirmed. Emergency routing rule updated to include explicit transfer number."
+    },
+    {
+      "field": "emergency_routing_rules.after_hours_emergency_handling",
+      "old_value": "Ben personally handles emergencies for known regular clients only.",
+      "new_value": "Transfer to Ben at 403-870-8494 immediately. If no answer within timeout, log urgent and assure callback.",
+      "source": "chat.txt",
+      "reason": "Transfer number now confirmed — routing rule made concrete and actionable."
+    },
+    {
+      "field": "call_transfer_protocol.transfer_to (agent_spec)",
+      "old_value": "TBD — confirm at onboarding",
+      "new_value": "403-870-8494 (Ben Penoyer)",
+      "source": "chat.txt",
+      "reason": "Transfer number confirmed. Updated in agent spec key_variables and call_transfer_protocol."
+    },
+    {
+      "field": "system_prompt — timezone and after-hours time reference",
+      "old_value": "No timezone reference in prompt",
+      "new_value": "MST (America/Edmonton) added. After-hours close now says '8am MST'.",
+      "source": "Derived from timezone confirmation",
+      "reason": "Timezone now confirmed. All time references in agent prompt updated to MST."
+    }
+  ],
+  "unchanged_fields": [
+    "company_name",
+    "contact_name",
+    "contact_email",
+    "business_type",
+    "crm",
+    "accounting_system",
+    "services_supported",
+    "services_not_supported",
+    "emergency_definition",
+    "non_emergency_routing_rules",
+    "call_screening_rules",
+    "appointment_booking_rules",
+    "integration_constraints",
+    "agent_name",
+    "voice_style",
+    "office_hours_flow_summary",
+    "tool_invocation_placeholders"
+  ],
+  "pending_from_audio": [
+    "Business days open — in onboarding audio, not yet transcribed",
+    "Business closing time — in onboarding audio, not yet transcribed",
+    "Call transfer timeout duration — expected in onboarding audio",
+    "Call transfer retry count — expected in onboarding audio",
+    "Trusted bypass phone number list — Ben said he'd provide this; expected in onboarding audio",
+    "Greg (ops manager) details — last name, contact, start date expected in onboarding audio",
+    "Any additional routing or service scope rules discussed in onboarding call"
+  ],
+  "pipeline_note": "audio1975518882.m4a (182MB) could not be processed by local Whisper in this environment. Pipeline fell back to chat.txt, extracted all available confirmed data, flagged remaining fields as pending_from_audio, and produced a valid partial v2 update rather than failing. Re-run with: python scripts/batch_run.py --type onboarding --account BEN001. Pipeline is idempotent — will apply remaining changes cleanly when transcript becomes available."
+}
